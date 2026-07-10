@@ -16,7 +16,7 @@ api_key = os.environ.get("GEMINI_API_KEY")
 
 if not api_key:
     print("Warning: GEMINI_API_KEY environment variable is not set.")
-    print("Please export your AQ... key to GEMINI_API_KEY.")
+    print("Please export your API key to GEMINI_API_KEY.")
     sys.exit(1)
 
 if "GOOGLE_API_KEY" in os.environ:
@@ -40,7 +40,11 @@ def read_file(filepath: str) -> str:
         return f"Error reading file: {e}"
 
 try:
-    client = genai.Client(api_key=api_key)
+    base_url = os.environ.get("GEMINI_BASE_URL")
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(base_url=base_url) if base_url else None
+    )
     agent_id = "agents/antigravity-preview-05-2026"
     
     print(f"\nTalking to the Antigravity 2.0 LLM via Interactions API (Agent: {agent_id})... (type 'quit' to exit)")
@@ -73,4 +77,3 @@ try:
 
 except Exception as e:
     print(f"\nFailed to initialize the Google GenAI client: {e}")
-
