@@ -1,15 +1,13 @@
 import os
 import requests
-import json
+import sys
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
-api_key = os.environ.get("GEMINI_API_KEY")
-if not api_key:
+if not (api_key := os.environ.get("GEMINI_API_KEY")):
     print("Please set GEMINI_API_KEY in .env file")
-    sys_exit = True
-    import sys
     sys.exit(1)
 
 url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
@@ -19,7 +17,7 @@ while url:
     for m in res.get("models", []):
         if "generateContent" in m.get("supportedGenerationMethods", []):
             print(m["name"])
-    
+
     token = res.get("nextPageToken")
     if token:
         url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}&pageToken={token}"
